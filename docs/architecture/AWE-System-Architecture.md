@@ -1,6 +1,6 @@
 # 系统架构设计说明书：Agentic Workflow Engine (AWE)
 
-版本：v2.4（对齐 11-25 定稿，替换 v2.3「画图终极定稿版」）  
+版本：v2.4  
 核心理念：基于操作系统机制，以 **绝对确定的引擎（Kernel）+ 静态约束配置（Playbook）** 治理大模型（Worker）的随机性。引擎不理解业务，只提供机制；业务以配置注入；模型只在一次性的 worker 里干活，没有流程决定权。
 
 ---
@@ -81,19 +81,19 @@
 
 > 图文件按 `fig_NN_英文连字符.png` 命名，与仓库 `docs/architecture/images/` 对齐。
 
-### 图 1：模块交互图与红线约束
+### 图 1：模块交互图
 ![模块交互图](images/fig_01_module-interaction.png)
 
-### 图 2：Task 状态机图（全系统只有这一套 state）
+### 图 2：Task 状态机图
 ![状态机图](images/fig_02_state-machine.png)
 
-### 图 3：L3/L4 审批挂起 → 恢复时序图
+### 图 3：审批挂起 → 恢复时序图
 ![审批时序图](images/fig_03_approval-sequence.png)
 
 ### 图 4：需求追问 Inquiry → 冻结 Spec 时序图
 ![追问时序图](images/fig_04_inquiry-sequence.png)
 
-### 图 5：熔断处置流程图（暂停优先）
+### 图 5：熔断处置流程图
 ![熔断流程图](images/fig_05_circuit-breaker.png)
 
 ---
