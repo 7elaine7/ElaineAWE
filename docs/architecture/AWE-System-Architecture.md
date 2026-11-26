@@ -1,6 +1,6 @@
 # 系统架构设计说明书：Agentic Workflow Engine (AWE)
 
-版本：v2.4（对齐 11-25 定稿，替换 v2.3「画图终极定稿版」）
+版本：v2.4（对齐 11-25 定稿，替换 v2.3「画图终极定稿版」）  
 核心理念：基于操作系统机制，以 **绝对确定的引擎（Kernel）+ 静态约束配置（Playbook）** 治理大模型（Worker）的随机性。引擎不理解业务，只提供机制；业务以配置注入；模型只在一次性的 worker 里干活，没有流程决定权。
 
 ---
@@ -20,7 +20,7 @@
 
 **入口层**：Event Gateway——验签、去重、规范化（原始动作 → 标准 `event_type`），分外部口（人审批/追问回答/webhook/定时器）与内部口（Scheduler/worker/Interceptor/watchdog）。
 
-**Kernel**：
+**Kernel**：  
 - **Router**：`map[事件类型]流程名` 纯字典，查表派 flow。
 - **TaskSpecValidator**：Schema 兜底 + 权限校验，产出合法 TaskSpec 写 `task_created`。
 - **State Machine**：读 log、查**写死的迁移表**、写 taskstore 的 state/snapshot/step 字段。唯一的 taskstore 写入者。
@@ -29,15 +29,15 @@
 
 **Worker Pool**：Orchestrator / Execution / Policy 三类；Policy 是 Interceptor 体内起的同步咨询副手（`go func`），不经 Scheduler、不算独立执行体。
 
-**Harness**：
+**Harness**：  
 - **Model Gateway** 与 **Tool Adapter 并列**（非包含关系）：前者对接模型（路由、缓存、记账），后者对接工具与检索，**内含检索适配**（索引，非全文）。
 - **InteractionGateway**：对PendingInteractionStore的日常维护，对接人，常驻协程监听状态机信号→读 log→幂等写单据→通知→销账。
 - **Model Monitor**：对大模型的实时监控，读 log 里模型产出序列判有无进展，写 `progress_stalled`（只报症状、不判决）。
 - **上下文装配器**：worker 调模型前，从本 task 账本装配「需求 + 已知结论 + 引用索引」小包。
 - **三个 store**：EventLog（只追加真相源，信息中转站，**分散写、开放读**）、taskstore（状态投影，**只有状态机写、开放读**）、PendingInteractionStore（审批/追问/处置单）。
 
-**两层监测，命名严格区分**：
-**watchdog** 在 Kernel，定时轮询 log 的**系统级指标**（队列长度、goroutine 存活、状态滞留、资源占用），写 `anomaly_detected`（只带指标、不判决）。
+**两层监测，命名严格区分**：  
+**watchdog** 在 Kernel，定时轮询 log 的**系统级指标**（队列长度、goroutine 存活、状态滞留、资源占用），写 `anomaly_detected`（只带指标、不判决）。  
 **Model Monitor** 在 Harness，管**模型行为**（无进展、反复失败、烧钱），写 `progress_stalled`。两者都只检测，判决统一交 Interceptor 闸门。
 
 ## 三、核心机制与关键设计
@@ -54,7 +54,7 @@
 
 **5.【机制】统一漏斗与审批单数据契约**：任何写操作必须过 Interceptor、按判决结果决定放不放行、统一写 `decision_made`进Eventlog。`decision_made` 携带被拦 ToolCall 内容（tool_name/params/目标/幂等键），是审批单唯一数据源；checkpoint 只服务恢复。自动放行的三条底线（可回滚、可追溯、可逆）也是引擎安全底线，不随分级策略改变。
 
-**6.【机制 + 策略】权限：连接授权 + 能力令牌（两套检查，不要混）**：闸门机制写死（必须过闸、令牌不可改）；出境红线是不可配的宪法级规则，具体 scope 白名单是 Playbook 可配。
+**6.【机制 + 策略】权限：连接授权 + 能力令牌（两套检查，不要混）**：闸门机制写死（必须过闸、令牌不可改）；出境红线是不可配的宪法级规则，具体 scope 白名单是 Playbook 可配。  
 - **构造时连接授权**（一次性）：查 worker 合法性、模型后端、**scope 数据能否发给该后端（出境红线）**；查完通道打通，此后聊天不过闸。
 - **每次读文件的范围校验**：worker 构造时 Interceptor 签能力令牌 `{可读白名单, 只读}`（签发时定死、不可修改、生命周期随 worker）；范围内反复读只轻校验、不重新定级；scope 变了或带其他非读操作才拦截。
 - **调模型本身不过闸**（无副作用，走 Model Gateway）；过闸的是模型输出的 `tool_use`。
