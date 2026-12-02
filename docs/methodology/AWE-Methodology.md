@@ -14,7 +14,7 @@ AI 把生成代码的成本压到了极低，但人类的验证成本并没有�
 
 ## 02 关键跃迁：为什么流程控制权不能交给大模型
 
-书接上回，在 AI 原生敏捷探索的个人项目实验中（项目方法论链接：[AI 原生敏捷探索笔记](https://gitee.com/elaine_77/travel-ledger/blob/main/docs/methodology/AI_NATIVE_AGILE_PLAYBOOK.md)），主要是"人 + 主 Agent"的模式来主导流程控制，本质上是用大模型去模拟调度器。文中也提出观点：工作中该角色需替换为确定性调度引擎。因为大模型做调度有致命缺陷：
+书接上回，在 AI 原生敏捷探索的个人项目实验中（项目方法论链接：[AI 原生敏捷探索笔记（Gitee）](https://gitee.com/elaine_77/travel-ledger/blob/main/docs/methodology/AI_NATIVE_AGILE_PLAYBOOK.md) / [GitHub](https://github.com/7elaine7/travel-ledger/blob/main/docs/methodology/AI_NATIVE_AGILE_PLAYBOOK.md)），主要是"人 + 主 Agent"的模式来主导流程控制，本质上是用大模型去模拟调度器。文中也提出观点：工作中该角色需替换为确定性调度引擎。因为大模型做调度有致命缺陷：
 
 **不确定性：** 同样的输入可能得到不同的流程走向，遗忘与幻觉使调度结果不可复现。每个企业流程都有一套独有的确定性规则存在，这与概率模型的本性冲突。
 
